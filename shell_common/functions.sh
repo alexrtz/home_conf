@@ -304,3 +304,40 @@ function x
         *)           echo "Error: cannot extract '$1' — unsupported format" ;;
     esac
 }
+
+function flamegraph
+{
+    if [ $# -lt 1 ]
+    then
+        echo "Usage: flamegraph <perf.data> [output.svg]"
+        return 1
+    fi
+
+    local input="$1"
+    local output="${2:-${input%.data}.svg}"
+
+    if [ ! -f "$input" ]
+    then
+        echo "Error: '$input' is not a valid file"
+        return 1
+    fi
+
+    for tool in perf stackcollapse-perf.pl flamegraph.pl
+    do
+        if ! command -v $tool &> /dev/null
+        then
+            echo "Error: $tool is not installed"
+            return 1
+        fi
+    done
+
+    perf script -i "$input" | stackcollapse-perf.pl | flamegraph.pl > "$output"
+
+    if [ $? -eq 0 ]
+    then
+        echo "Created: $output"
+    else
+        echo "Error: Failed to generate the flamegraph"
+        return 1
+    fi
+}
