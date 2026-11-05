@@ -4,7 +4,7 @@
 
 ;;; Code:
 
-(defcustom my/inline-completion-backend 'copilot
+(defcustom my/inline-completion-backend 'claude
   "Backend for inline (ghost text) code completion in `prog-mode' buffers."
   :type '(choice (const :tag "GitHub Copilot" copilot)
                  (const :tag "Claude (minuet)" claude)
@@ -96,9 +96,6 @@ ARG, turn it on; with zero or a negative ARG, turn it off."
       (message "Claude inline completion disabled"))))
 
 (global-set-key (kbd "C-c C-S-c") #'my/claude-inline-mode)
-
-; Use Claude inline completion by default, but allow switching to Copilot in custom.el
-'(my/inline-completion-backend 'claude)
 
 (provide 'tools-setup)
 ;;; tools-setup.el ends here
