@@ -80,6 +80,8 @@ Copilot is turned off while Claude is on, and the backend chosen in
 `my/inline-completion-backend' comes back afterwards.  With a positive
 ARG, turn it on; with zero or a negative ARG, turn it off."
   (interactive "P")
+  (unless (package-installed-p 'minuet)
+    (package-install 'minuet))
   (require 'minuet)
   (let ((enable (if arg
                     (> (prefix-numeric-value arg) 0)
