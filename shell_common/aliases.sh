@@ -76,9 +76,7 @@ alias rgcpp="rg -i --type cpp"
 alias rgpy="rg -i --type python"
 alias rgrs="rg -i --type rust"
 
-alias c="touch ~/tmp/trigger"
-
-alias t=tmuxinator
+alias t="touch ~/tmp/trigger"
 
 alias show_upgrades="apt-get -s upgrade| awk -F'[][() ]+' '/^Inst/{printf \"Prog: %s\tcur: %s\tavail: %s\n\", \$2,\$3,\$4}'"
 
