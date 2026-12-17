@@ -1,0 +1,65 @@
+# Image with the 'dev' micromamba environment, set up by setup.sh for the
+# user mm_user. Build it with build_image.sh.
+#
+# environment.yml pins linux-64 packages, so build for linux/amd64.
+
+FROM ubuntu:24.04
+
+ARG MM_USER=mm_user
+ARG MM_UID=1000
+ARG MM_GID=1000
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        bzip2 \
+        ca-certificates \
+        curl \
+        git \
+        sudo \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install micromamba system-wide
+RUN curl -Ls "https://micro.mamba.pm/api/micromamba/linux-64/latest" \
+        | tar -xvj -C /usr/local bin/micromamba
+
+# Create the user with passwordless sudo. The base image ships a 'ubuntu'
+# user with uid/gid 1000: remove it so mm_user can take those ids.
+RUN (userdel -r ubuntu 2>/dev/null || true) \
+    && groupadd -g "${MM_GID}" "${MM_USER}" \
+    && useradd -m -s /bin/bash -u "${MM_UID}" -g "${MM_GID}" "${MM_USER}" \
+    && echo "${MM_USER} ALL=(ALL) NOPASSWD:ALL" > "/etc/sudoers.d/${MM_USER}" \
+    && chmod 0440 "/etc/sudoers.d/${MM_USER}"
+
+USER ${MM_USER}
+WORKDIR /home/${MM_USER}
+
+ENV MAMBA_ROOT_PREFIX=/home/${MM_USER}/micromamba
+
+RUN micromamba shell init -s bash -r "${MAMBA_ROOT_PREFIX}"
+
+# There is no GPU at build time, so micromamba cannot detect the __cuda
+# virtual package that CUDA builds (pytorch, triton...) require: declare it
+# when building a CUDA environment. Empty means no CUDA.
+ARG CUDA_VERSION=
+
+# Run setup.sh as mm_user. build_image.sh stages the chosen environment
+# file in the build context as environment.yml.
+COPY --chown=${MM_USER}:${MM_USER} setup.sh environment.yml /tmp/mm_setup/
+RUN cd /tmp/mm_setup \
+    && CONDA_OVERRIDE_CUDA="${CUDA_VERSION}" bash ./setup.sh environment.yml \
+    && micromamba clean --all --yes \
+    && micromamba run -n dev go clean -cache -modcache \
+    && rm -rf /tmp/mm_setup
+
+# Activate the environment for non-interactive commands (podman run ... cmd)
+ENV CONDA_PREFIX=${MAMBA_ROOT_PREFIX}/envs/dev
+ENV CONDA_DEFAULT_ENV=dev
+ENV PATH=/home/${MM_USER}/go/bin:${CONDA_PREFIX}/bin:${PATH}
+
+# ...and for interactive shells
+RUN { echo ''; \
+      echo '# Activate the dev micromamba environment'; \
+      echo 'micromamba activate dev'; \
+      echo 'export PATH="$HOME/go/bin:$PATH"'; \
+    } >> "/home/${MM_USER}/.bashrc"
+
+CMD ["bash"]

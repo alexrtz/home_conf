@@ -1,15 +1,25 @@
 #!/bin/bash
+#
+# Usage: ./setup.sh [env_file]
+#   env_file defaults to environment.yml next to this script
 
 set -e
 
 # Get the directory where this script is located
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+ENV_FILE="${1:-$SCRIPT_DIR/environment.yml}"
+
+if [ ! -f "$ENV_FILE" ]; then
+    echo "Error: environment file '$ENV_FILE' not found" >&2
+    exit 1
+fi
+
 ENV_NAME=dev
 
-echo "Creating micromamba environment '$ENV_NAME'..."
+echo "Creating micromamba environment '$ENV_NAME' from '$ENV_FILE'..."
 
-micromamba create -n $ENV_NAME --file environment.yml --yes
+micromamba create -n $ENV_NAME --file "$ENV_FILE" --yes
 
 echo "Environment '$ENV_NAME' created successfully!"
 
