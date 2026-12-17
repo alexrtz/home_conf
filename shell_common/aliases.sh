@@ -87,7 +87,7 @@ alias lssh="grep -P \"^Host ([^*]+)$\" $HOME/.ssh/config | sed 's/Host //'"
 alias killsshagent="killall ssh-agent; rm -f ~/.ssh/sock"
 
 alias mm="micromamba"
-alias mm_export="micromamba env export --no-build | grep -v \"^prefix: \" > $HOME/Documents/home_conf/micromamba/environment.yml"
+alias mm_export="micromamba env export --no-build | grep -v -e \"^prefix: \" -e \"^  - _go_select=\" > $HOME/Documents/home_conf/micromamba/environment.yml"
 alias mm_file_update="micromamba env update --file $HOME/Documents/home_conf/micromamba/environment.yml"
 alias mm_update_all="micromamba update --all --no-allow-downgrade"
 

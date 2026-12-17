@@ -266,6 +266,19 @@ function docker_purge_containers
 }
 
 
+##### Tmux #####
+
+function term
+{
+		if tmux -L term has-session -t term 2>/dev/null; then
+				tmux -L term attach-session -t term
+		else
+				tmux -L term new-session -s term &&
+						tmux -L term run-shell ~/.config/tmux/plugins/tmux-resurrect/scripts/save_restore.sh restore &&
+				tmux -L term attach-session -t term
+		fi
+}
+
 
 ##### Version Control #####
 
